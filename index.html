@@ -283,6 +283,25 @@ footer a { color: inherit }
 h1 em, .fact b { color: var(--wine) }
 .from, .meta b { color: #b86a00 }
 .trust { margin: 26px 0 0; padding: 16px 20px; border-left: 4px solid var(--champ); background: var(--paper); border-radius: 0 12px 12px 0 }
+.promo { margin: 24px 0 0; padding: 28px 30px; background: linear-gradient(135deg, #fffdf8 0%, #fff6e6 100%); border: 1px solid rgba(240,156,24,.42); border-radius: 20px; box-shadow: 0 10px 30px rgba(31,31,85,.05) }
+.promo-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 20px }
+.promo-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--champ); color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: .02em; margin-bottom: 8px }
+.promo-title h2 { font: 500 clamp(26px, 3.2vw, 36px)/1.1 var(--fd); margin: 0; color: var(--ink) }
+.promo-cta { display: flex; flex-wrap: wrap; gap: 10px }
+.promo-cta .btn, .promo-cta .btn-out { height: 44px; padding: 0 20px }
+.promo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px }
+.promo-item { background: var(--paper); border: 1px solid rgba(31,31,85,.1); border-radius: 14px; padding: 20px 22px }
+.promo-val { display: inline-block; font: 600 14px/1 var(--f); color: var(--wine); background: #f6e9f6; padding: 6px 11px; border-radius: 8px; margin-bottom: 10px }
+.promo-item h3 { font: 500 22px/1.2 var(--fd); margin: 0 0 8px; color: var(--ink) }
+.promo-item p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5 }
+.promo-item b { color: var(--ink); font-weight: 600 }
+.promo-note { margin: 16px 0 0; font-size: 14px; color: var(--muted) }
+@media (max-width: 700px) {
+  .promo { padding: 22px 18px }
+  .promo-grid { grid-template-columns: 1fr }
+  .promo-cta { width: 100% }
+  .promo-cta .btn, .promo-cta .btn-out { flex: 1 1 auto; justify-content: center }
+}
 .cert-sec { background: linear-gradient(120deg, #4a1a6e, #6a2484); color: #fff }
 .cert-sec .btn { background: #f09c18; color: #1f1f55; border-color: #f09c18 }
 .cert-sec .btn-out { color: #fff; border-color: rgba(255,255,255,.55) }
@@ -372,6 +391,31 @@ h1 em, .fact b { color: var(--wine) }
 
   <div class="wrap">
     <p class="trust rise"><b>Есть лицензия</b> на медицинскую деятельность и можно оформить <b>налоговый вычет</b>.</p>
+    <div class="promo rise" id="promo" data-until="2026-12-31">
+      <div class="promo-head">
+        <div class="promo-title">
+          <span class="promo-tag">с 2 по 31 декабря</span>
+          <h2>Акции декабря</h2>
+        </div>
+        <div class="promo-cta">
+          <a class="btn" href="https://n1212445.yclients.ru/" target="_blank" rel="noopener">Купить сертификат</a>
+          <button class="btn-out" type="button" data-book="Акция декабря">Уточнить условия</button>
+        </div>
+      </div>
+      <div class="promo-grid">
+        <div class="promo-item">
+          <span class="promo-val">+1&nbsp;000&nbsp;₽</span>
+          <h3>Сертификат в подарок</h3>
+          <p>При покупке подарочного сертификата на сумму от <b>10&nbsp;000&nbsp;₽</b> дарим сертификат на <b>1&nbsp;000&nbsp;₽</b>.</p>
+        </div>
+        <div class="promo-item">
+          <span class="promo-val">Лотерея</span>
+          <h3>Беспроигрышная лотерея</h3>
+          <p>При чеке от <b>10&nbsp;000&nbsp;₽</b> вы участвуете в беспроигрышной новогодней лотерее.</p>
+        </div>
+      </div>
+      <p class="promo-note">Акции не суммируются. Действуют с 2 по 31 декабря 2026 года.</p>
+    </div>
   </div>
 
   <section class="cert-sec" id="cert">
@@ -619,6 +663,10 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(pr
   });
 }
 
+// скрываем временные акции после даты окончания (по времени Магадана, UTC+11)
+const todayMgd = new Date(Date.now() + 11 * 36e5).toISOString().slice(0, 10);
+document.querySelectorAll("[data-until]").forEach(el => { if (todayMgd > el.dataset.until) el.remove() });
+
 const box = document.getElementById("order");
 let msg = "";
 function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200) }
@@ -660,10 +708,12 @@ const YC_ID = {
 const NO_ONLINE = new Set();
 const YC_SERVICES = YCL.replace(/\/?$/, "/") + "company/1110614/personal/select-services";
 function openBook(what) {
-  msg = what === "Сертификат" ? "Здравствуйте! Хочу подарочный сертификат." : `Здравствуйте! Хочу записаться: ${what}.`;
+  msg = what === "Сертификат" ? "Здравствуйте! Хочу подарочный сертификат."
+    : what === "Акция декабря" ? "Здравствуйте! Подскажите по акциям декабря."
+    : `Здравствуйте! Хочу записаться: ${what}.`;
   document.getElementById("o-name").textContent = what;
   const main = box.querySelector(".via .main");
-  main.href = what === "Сертификат" ? YCL : YC_ID[what] ? `${YC_SERVICES}?o=${YC_ID[what]}` : YC_SERVICES;
+  main.href = (what === "Сертификат" || what === "Акция декабря") ? YCL : YC_ID[what] ? `${YC_SERVICES}?o=${YC_ID[what]}` : YC_SERVICES;
   main.style.display = NO_ONLINE.has(what) ? "none" : "";
   document.getElementById("o-wa").href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   box.classList.add("open"); box.setAttribute("aria-hidden", "false");
